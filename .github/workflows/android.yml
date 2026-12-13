@@ -37,7 +37,7 @@ jobs:
           df -h / /mnt
           free -h
           ls "$ANDROID_HOME/ndk" || true
-          editor=$(find /opt /usr/local /home/runner /mnt -name UnrealEditor -type f -print -quit 2>/dev/null || true)
+          editor=$(timeout 8s find /opt /usr/local /home/runner /mnt -maxdepth 7 -name UnrealEditor -type f -print -quit 2>/dev/null || true)
           if [ -n "$editor" ]; then
             echo "UE_ROOT=${editor%/Engine/Binaries/Linux/UnrealEditor}" >> "$GITHUB_ENV"
           else
