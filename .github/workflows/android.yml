@@ -24,6 +24,32 @@ jobs:
       - run: sudo apt-get update -qq
       - run: sudo apt-get install -y glslang-tools spirv-tools
       - run: python3 Tests/ShaderTest.py glslangValidator spirv-val
+  github-android:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[try-apk]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Locate Unreal and check Android build environment
+        run: |
+          df -h / /mnt
+          free -h
+          ls "$ANDROID_HOME/ndk" || true
+          editor=$(find /opt /usr/local /home/runner /mnt -name UnrealEditor -type f -print -quit 2>/dev/null || true)
+          if [ -n "$editor" ]; then
+            echo "UE_ROOT=${editor%/Engine/Binaries/Linux/UnrealEditor}" >> "$GITHUB_ENV"
+          else
+            echo "No UnrealEditor found on this GitHub runner"
+          fi
+      - name: Package SPACEPELMEN 0.0.1 for Android
+        run: python3 Tools/Package.py --ue "${UE_ROOT:-/opt/UE_5.9}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpacePelmen-Android-GitHub
+          path: Saved/Packages/Development/**/*.apk
+          if-no-files-found: error
   android:
     needs: checks
     if: github.event_name == 'workflow_dispatch' && inputs.apk && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
