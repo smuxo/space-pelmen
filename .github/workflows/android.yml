@@ -1,0 +1,42 @@
+name: SpacePelmen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: Build Android APK on a trusted UE 5.9 runner
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: g++ -std=c++20 -O2 -Wall -Wextra -Werror Tests/FlightTest.cpp -o /tmp/flight
+      - run: /tmp/flight
+      - run: python3 -m compileall -q Tools Tests
+      - run: sudo apt-get update -qq
+      - run: sudo apt-get install -y glslang-tools spirv-tools
+      - run: python3 Tests/ShaderTest.py glslangValidator spirv-val
+  android:
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.apk && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: [self-hosted, linux, x64, ue59-android]
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 Tools/Package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpacePelmen-0.0.1-Android
+          path: Saved/Packages/Development/**/*.apk
+          if-no-files-found: error
+          retention-days: 7

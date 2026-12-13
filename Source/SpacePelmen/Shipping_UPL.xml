@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root xmlns:android="http://schemas.android.com/apk/res/android">
+ <buildGradleAdditions>
+  <insert>
+android {
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'echo-rules.pro'
+        }
+    }
+}
+file('echo-rules.pro').text = '''
+-keep class com.epicgames.** { *; }
+-keep class com.google.android.vending.** { *; }
+-keepclasseswithmembernames,includedescriptorclasses class * { native &lt;methods&gt;; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-renamesourcefileattribute SourceFile
+'''
+  </insert>
+ </buildGradleAdditions>
+</root>

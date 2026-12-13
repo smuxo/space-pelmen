@@ -1,0 +1,12 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+*.keystore
+*.jks
+*.p12
+Config/DefaultCrypto.ini
+__pycache__/
+*.apk

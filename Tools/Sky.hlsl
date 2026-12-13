@@ -1,0 +1,10 @@
+float3 ray=-normalize(Eye);
+float3 sun=normalize(Sol);
+float sep=length(ray-sun);
+float3 field=Texture2DSample(SkyMap,SkyMapSampler,uv).rgb;
+float3 ink=float3(.0013,.003,.0067);
+float band=pow(saturate(1.-abs(dot(ray,normalize(float3(.29,.83,.4))))),12.);
+float3 stars=field*(1.15+Quality*.29);
+float3 glow=float3(1.,.54,.22)*(.0038/(.0018+sep*sep)*.16+.047*exp(-sep*5.));
+float core=1.-smoothstep(.009,.011,sep);
+return ink+stars+float3(.004,.006,.009)*band+glow+float3(12.,9.,5.)*core;
